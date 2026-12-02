@@ -104,6 +104,36 @@ export function nativeTransaction(doc, b, run=null) {
   const pay=amount=>{if(!Number.isSafeInteger(amount)||amount<0||a.kafra<amount)fail('missing');a.kafra-=amount;};
   let result={};
   switch(b.op){
+    case 'switchSecondJob': {
+      const c=character(b.char);
+      const job=localSiblingJobs(c).find(candidate=>candidate.id===b.job);
+      if(!job||b.from!==c.job||c.jobLevel>Wi(job.id))fail();
+      const previous=c.job;
+      c.job=job.id;
+      delete c.spec;
+      for(const id of Object.keys(c.talents))if(It[id]?.job===previous)delete c.talents[id];
+      for(const {slot,def} of zo(c))if(!Ao(c,def)||!H5(c.job,def,slot))delete c.equipped[slot];
+      if(c.endless?.skills?.length){
+        const loadout=hg(c);
+        const allowed=new Set(zE(c.job,loadout.learned).map(skill=>skill.id));
+        const fixed=new Set(loadout.starts.map(entry=>entry.skill));
+        c.endless.skills=c.endless.skills.filter(id=>allowed.has(id)&&!fixed.has(id))
+          .slice(0,Math.max(0,NE(Bc(c).rank)-fixed.size));
+      }
+      io(c);break;
+    }
+    case 'characterLevelUp': {
+      const c=character(b.char);
+      if(b.track==='base'){
+        if(c.level>=bh||b.level!==c.level)fail();
+        [c.level,c.exp]=Xu(c.level,c.exp,Qr(c.level)-c.exp,Qr,bh);
+      }else if(b.track==='job'){
+        const max=Wi(c.job);
+        if(c.jobLevel>=max||c.promotion||b.level!==c.jobLevel||b.job!==c.job)fail();
+        [c.jobLevel,c.jobExp]=Xu(c.jobLevel,c.jobExp,vh(c.jobLevel)-c.jobExp,vh,max);
+      }else fail();
+      io(c);break;
+    }
     case 'secondSpecReset': {
       const c=character(b.char);
       if(Ie(c.job).rank!==2||c.spec===undefined)fail('missing');

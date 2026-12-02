@@ -1012,7 +1012,7 @@ void main() {
       <div class="stg-sec"><div class="box-title">${d("Jefes")}</div><div class="stg-bosses">${p.minis.map(R=>l(R.id,R.t,!1)).join("")}${l(p.mvp.id,p.mvp.t,!0)}</div></div>
       <div class="stg-sec"><div class="box-title">${d("Monstruos")}</div><div class="stg-mobs">${p.monsters.map(R=>{const N=Ct(R);return`<span class="stg-mob" data-mob="${R}">${N?`<img src="${N}" alt="">`:"?"}</span>`}).join("")}</div></div>
       <div class="stg-sec"><div class="box-title">${d("Botín de los jefes")}</div><div class="stg-loots">${$}</div></div>
-      ${E.length?`<div class="stg-sec"><div class="box-title">${d("Requisitos")}</div><div class="stg-reqs">${E.join("")}</div></div>`:""}`;const C=va("stg-go");C.classList.toggle("hidden",!!p.storyOnly),C.disabled=!p.map||!b.unlocked||!b.storyOk,C.textContent=p.map?d("Partir"):d("Próximamente"),C.title=p.story&&!b.storyOk?d("Supera antes la historia"):"";const A=va("stg-story");A.classList.toggle("hidden",!p.story&&!p.storyOnly),A.disabled=!p.map||!b.unlocked||!!p.story&&b.storyOk||b.closed,A.title=p.story&&b.storyOk||b.closed?d("Historia superada"):"",A.textContent=d("Historia"),A.classList.toggle("primary",!!p.story&&!b.storyOk||!!p.storyOnly&&!b.closed),C.classList.toggle("primary",!p.story||b.storyOk);const T=p.storyOnly?p.id:p.story,I=va("stg-skip");I.classList.toggle("hidden",!T||A.disabled||!(t!=null&&t.canSkip(T))),I.textContent=d("Saltar historia"),I.title=d("Ya la ha superado otro personaje de tu cuenta: te llevas su recompensa sin jugarla (sin EXP)")},u=()=>{ve("skill-tip"),r(),c()},h=va("skill-tip");let m=0;const f=va("stg-detail");f.onmouseover=p=>{const b=p.target.closest("[data-mob]");if(!b)return h.classList.add("hidden");h.innerHTML=SG(b.dataset.mob),h.classList.add("st-short"),h.classList.remove("hidden");const v=Xi(),x=b.getBoundingClientRect(),{width:k,height:M}=h.getBoundingClientRect();h.style.left=`${Math.max(8,Math.min(window.innerWidth-k-8,x.left+x.width/2-k/2))/v}px`,h.style.top=`${(x.top-M-10>=8?x.top-M-10:x.bottom+10)/v}px`},f.onmouseleave=()=>h.classList.add("hidden"),f.onclick=p=>{at&&(f.onmouseover(p),clearTimeout(m),m=window.setTimeout(()=>h.classList.add("hidden"),3e3))},va("stg-gs").innerHTML=`${d("Tu gearscore")}: <b>${s}</b>`,va("stg-close").onclick=()=>ve("stages"),va("stg-go").onclick=()=>{va("stg-go").disabled||(ve("stages"),e(We[o].id))},va("stg-skip").onclick=()=>{const p=We[o].storyOnly?We[o].id:We[o].story;va("stg-skip").classList.contains("hidden")||!p||!t||(ve("stages"),t.onSkip(p))},va("stg-story").onclick=()=>{const p=We[o].storyOnly?We[o].id:We[o].story;va("stg-story").disabled||!p||(ve("stages"),e(p))};const g=()=>document.querySelector("#stg-list .stg-card.sel"),y=()=>[va("stg-skip"),va("stg-story"),va("stg-go")].filter(p=>!p.classList.contains("hidden")&&!p.disabled);ro("stages",p=>{const b=p.focused;if(b!=null&&b.classList.contains("stg-card")){if(p.kind==="move"){const v=Un([...document.querySelectorAll("#stg-list .stg-card")],b,p.dx,p.dy);return v&&(v.click(),Et(g())),!0}if(p.kind==="A"){const v=y(),x=v.find(k=>k.classList.contains("primary"))??v[0];return x&&Et(x),!0}return!1}return b&&y().includes(b)?p.kind==="move"?(p.dx&&Et(Un(y(),b,p.dx,0)??b),!0):p.kind==="B"?(Et(g()),!0):!1:p.kind==="move"||p.kind==="enter"?(Et(g()),!0):!1},p=>p&&y().includes(p)?[["A",p.textContent??""],...y().length>1?[["←/→","Historia / Partir"]]:[],["B","Volver"]]:[["A","Elegir"],["B","Cerrar"]]),u(),ft("stages")}const Se=a=>document.getElementById(a),nt=a=>a.replace(/[&<>"]/g,e=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[e]),ma=a=>`${Math.round(a*100)}%`,b0=[{id:"all",name:"Todo",slots:null},{id:"weapon",name:"Armas",slots:["weapon"]},{id:"head",name:"Cabeza",slots:["head_top","head_mid","head_low"]},{id:"armor",name:"Armadura",slots:["armor"]},{id:"shield",name:"Escudo",slots:["shield"]},{id:"garment",name:"Capa",slots:["garment"]},{id:"shoes",name:"Calzado",slots:["shoes"]},{id:"acc",name:"Accesorios",slots:["acc"]}],WM="mats",CG=[Ut.phracon,Ut.emveretarcon,Ut.oridecon,Ut.elunium,Ut.enrichedOridecon,Ut.enrichedElunium],v0=[{id:"all",name:"Todo",slot:null},{id:"weapon",name:"Arma",slot:"weapon"},{id:"headgear",name:"Casco",slot:"headgear"},{id:"armor",name:"Armadura",slot:"armor"},{id:"shield",name:"Escudo",slot:"shield"},{id:"garment",name:"Capa",slot:"garment"},{id:"shoes",name:"Calzado",slot:"shoes"},{id:"accessory",name:"Accesorio",slot:"accessory"}];let w0="all",XM="all",k0=!1,YM=!1;const TG=[{id:"gs",name:"Puntuación"},{id:"quality",name:"Calidad"},{id:"tier",name:"Tier"},{id:"new",name:"Llegada"}];let Nd="gs",pi=0,Da="weapon";function AG(a,e){const s=Math.max(...da.map(({id:h})=>e[h])),n=Math.min(dl,Math.max(20,Math.ceil(s/10)*10)),o=(h,m)=>{const f=(h*60-90)*Math.PI/180;return[Math.cos(f)*m,Math.sin(f)*m]},i=h=>da.map((m,f)=>o(f,h(f)).map(g=>g.toFixed(1)).join(",")).join(" "),r=[1,2/3,1/3].map(h=>`<polygon class="ring${h===1?" outer":""}" points="${i(()=>78*h)}"/>`).join(""),l=da.map((h,m)=>{const[f,g]=o(m,78);return`<line class="spoke" x1="0" y1="0" x2="${f.toFixed(1)}" y2="${g.toFixed(1)}"/>`}).join(""),c=h=>m=>78*Math.min(h[da[m].id],n)/n,u=da.map(({id:h,name:m},f)=>{const[g,y]=o(f,100),p=e[h]-a[h];return`<text x="${g.toFixed(1)}" y="${(y-3).toFixed(1)}"><tspan class="lbl">${m}</tspan><tspan class="num" x="${g.toFixed(1)}" dy="13">${a[h]}${p?`<tspan class="bon"> +${p}</tspan>`:""}</tspan></text>`}).join("");return`<svg viewBox="-135 -112 270 228" role="img" aria-label="${d("Estadísticas")}">${r}${l}<polygon class="total" points="${i(c(e))}"/><polygon class="base" points="${i(c(a))}"/>${u}<text class="scale" x="133" y="112">${d("escala")} 0–${n}</text></svg>`}let Od=null;function LG(a,e){Se("cp-back").textContent=e.backLabel??d("Cambiar personaje");let t=it(a),s=()=>{};const n=()=>{io(t),t=it(a)};let o="";const i=()=>ao(t.job).includes(o)?o:t.job,r=()=>{Se("cp-title").textContent=`${t.name} · ${Wu(t)}`,Se("cp-level").textContent=`Base Lv ${t.level}`;const _=t.level>=bh,P=Qr(t.level);Se("cp-exp-fill").style.width=_?"100%":`${t.exp/P*100}%`,Se("cp-exp-text").textContent=_?d("Nivel máximo"):`${t.exp} / ${P} EXP`,Se("cp-job-level").textContent=`Job Lv ${fg(t)}`;const Y=!!t.promotion,Z=!Y&&t.jobLevel>=Wi(t.job),ae=vh(t.jobLevel);Se("cp-job-exp-fill").style.width=Y?"0%":Z?"100%":`${t.jobExp/ae*100}%`,Se("cp-job-exp-text").textContent=Y?"0 EXP":Z?d("Nivel máximo"):`${t.jobExp} / ${ae} EXP`;const he=zP(t.job,t.jobLevel,t.talents,i());Se("cp-points").textContent=d(he===1?"{n} punto de talento":"{n} puntos de talento",{n:he}),Se("cp-points").classList.toggle("none",he===0);const ce=_r(t.level,t.stats);Se("cp-stat-points").textContent=d(ce===1?"{n} punto de estado":"{n} puntos de estado",{n:ce}),Se("cp-stat-points").classList.toggle("none",ce===0)},l=_=>ea(_),c=_=>_.quality?ia(_.quality):"inherit",u=_=>ua.find(P=>P.id===_),h=_=>_?t.inventory.find(P=>P.uid===_):void 0,m=_=>Xo(_,t.job),f=_=>[...Ri(_),..._.cards.flatMap(P=>{var Y;return P?((Y=Zt[P])==null?void 0:Y.bonuses)??[]:[]})],g=_=>_.length?`<ul class="bon-list">${wn(_).map(P=>`<li>${P}</li>`).join("")}</ul>`:"",y=(_,P=0)=>`<span class="gs">GS <b>${_}</b>${P?`<i class="${P>0?"up":"down"}">${P>0?"▲":"▼"}${Math.abs(P)}</i>`:""}</span>`,p=_=>{const P=kn(_),Y=[P.atk?`+${P.atk} ATK`:"",P.matk?`+${P.matk} MATK`:"",P.def?`DEF ${Qe(P.def,1)}`:""].filter(Boolean);return Y.length?`<div class="base-stats">${Y.join(" · ")}</div>`:""},b=_=>{var P;return(_.quality?`${Ue[_.quality].name} · `:"")+((P=Ae[_.itemId])!=null&&P.starter?"":`Tier ${En(_)} · `)},v=_=>{const Y=Ae[_.itemId]?kn(_):{atk:0,matk:0,def:0};return[...[Y.atk?`+${Y.atk} ATK`:"",Y.matk?`+${Y.matk} MATK`:"",Y.def?`DEF ${Qe(Y.def,1)}`:""].filter(Boolean),...wn(f(_))].slice(0,3).join(" · ")},x=(_,P="")=>_.cards.length?`<div class="card-slots${P?" click":""}"${P?` id="${P}" title="${d("Añadir cartas")}"`:""}>${_.cards.map(Y=>Y?`<div class="card-slot filled" title="${nt(jt(Y))}"><img src="${_a(Y)}"></div>`:`<div class="card-slot" title="${d("Hueco libre")}">◇</div>`).join("")}</div>`:"",k=_=>t.inventory.some(P=>{var Y;return P.isNew&&((Y=Ae[P.itemId])==null?void 0:Y.slot)===_&&Lo(t,P)&&Ao(t,Ae[P.itemId])&&!Jn(t,P.uid)}),M=_=>{const P=h(_);return P!=null&&P.isNew?(delete P.isNew,n(),!0):!1},E=`<span class="new-tag">${d("Nuevo")}</span>`,$=_=>{const P=h(t.equipped[_.id]),Y=P?P.cards.filter(Boolean).length:0;return`<div class="equip-slot${Da===_.id?" sel":""}${P!=null&&P.quality?` q${P.quality}`:""}" data-slot="${_.id}">
+      ${E.length?`<div class="stg-sec"><div class="box-title">${d("Requisitos")}</div><div class="stg-reqs">${E.join("")}</div></div>`:""}`;const C=va("stg-go");C.classList.toggle("hidden",!!p.storyOnly),C.disabled=!p.map||!b.unlocked||!b.storyOk,C.textContent=p.map?d("Partir"):d("Próximamente"),C.title=p.story&&!b.storyOk?d("Supera antes la historia"):"";const A=va("stg-story");A.classList.toggle("hidden",!p.story&&!p.storyOnly),A.disabled=!p.map||!b.unlocked||!!p.story&&b.storyOk||b.closed,A.title=p.story&&b.storyOk||b.closed?d("Historia superada"):"",A.textContent=d("Historia"),A.classList.toggle("primary",!!p.story&&!b.storyOk||!!p.storyOnly&&!b.closed),C.classList.toggle("primary",!p.story||b.storyOk);const T=p.storyOnly?p.id:p.story,I=va("stg-skip");I.classList.toggle("hidden",!T||A.disabled||!(t!=null&&t.canSkip(T))),I.textContent=d("Saltar historia"),I.title=d("Ya la ha superado otro personaje de tu cuenta: te llevas su recompensa sin jugarla (sin EXP)")},u=()=>{ve("skill-tip"),r(),c()},h=va("skill-tip");let m=0;const f=va("stg-detail");f.onmouseover=p=>{const b=p.target.closest("[data-mob]");if(!b)return h.classList.add("hidden");h.innerHTML=SG(b.dataset.mob),h.classList.add("st-short"),h.classList.remove("hidden");const v=Xi(),x=b.getBoundingClientRect(),{width:k,height:M}=h.getBoundingClientRect();h.style.left=`${Math.max(8,Math.min(window.innerWidth-k-8,x.left+x.width/2-k/2))/v}px`,h.style.top=`${(x.top-M-10>=8?x.top-M-10:x.bottom+10)/v}px`},f.onmouseleave=()=>h.classList.add("hidden"),f.onclick=p=>{at&&(f.onmouseover(p),clearTimeout(m),m=window.setTimeout(()=>h.classList.add("hidden"),3e3))},va("stg-gs").innerHTML=`${d("Tu gearscore")}: <b>${s}</b>`,va("stg-close").onclick=()=>ve("stages"),va("stg-go").onclick=()=>{va("stg-go").disabled||(ve("stages"),e(We[o].id))},va("stg-skip").onclick=()=>{const p=We[o].storyOnly?We[o].id:We[o].story;va("stg-skip").classList.contains("hidden")||!p||!t||(ve("stages"),t.onSkip(p))},va("stg-story").onclick=()=>{const p=We[o].storyOnly?We[o].id:We[o].story;va("stg-story").disabled||!p||(ve("stages"),e(p))};const g=()=>document.querySelector("#stg-list .stg-card.sel"),y=()=>[va("stg-skip"),va("stg-story"),va("stg-go")].filter(p=>!p.classList.contains("hidden")&&!p.disabled);ro("stages",p=>{const b=p.focused;if(b!=null&&b.classList.contains("stg-card")){if(p.kind==="move"){const v=Un([...document.querySelectorAll("#stg-list .stg-card")],b,p.dx,p.dy);return v&&(v.click(),Et(g())),!0}if(p.kind==="A"){const v=y(),x=v.find(k=>k.classList.contains("primary"))??v[0];return x&&Et(x),!0}return!1}return b&&y().includes(b)?p.kind==="move"?(p.dx&&Et(Un(y(),b,p.dx,0)??b),!0):p.kind==="B"?(Et(g()),!0):!1:p.kind==="move"||p.kind==="enter"?(Et(g()),!0):!1},p=>p&&y().includes(p)?[["A",p.textContent??""],...y().length>1?[["←/→","Historia / Partir"]]:[],["B","Volver"]]:[["A","Elegir"],["B","Cerrar"]]),u(),ft("stages")}const Se=a=>document.getElementById(a),nt=a=>a.replace(/[&<>"]/g,e=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[e]),ma=a=>`${Math.round(a*100)}%`,b0=[{id:"all",name:"Todo",slots:null},{id:"weapon",name:"Armas",slots:["weapon"]},{id:"head",name:"Cabeza",slots:["head_top","head_mid","head_low"]},{id:"armor",name:"Armadura",slots:["armor"]},{id:"shield",name:"Escudo",slots:["shield"]},{id:"garment",name:"Capa",slots:["garment"]},{id:"shoes",name:"Calzado",slots:["shoes"]},{id:"acc",name:"Accesorios",slots:["acc"]}],WM="mats",CG=[Ut.phracon,Ut.emveretarcon,Ut.oridecon,Ut.elunium,Ut.enrichedOridecon,Ut.enrichedElunium],v0=[{id:"all",name:"Todo",slot:null},{id:"weapon",name:"Arma",slot:"weapon"},{id:"headgear",name:"Casco",slot:"headgear"},{id:"armor",name:"Armadura",slot:"armor"},{id:"shield",name:"Escudo",slot:"shield"},{id:"garment",name:"Capa",slot:"garment"},{id:"shoes",name:"Calzado",slot:"shoes"},{id:"accessory",name:"Accesorio",slot:"accessory"}];let w0="all",XM="all",k0=!1,YM=!1;const TG=[{id:"gs",name:"Puntuación"},{id:"quality",name:"Calidad"},{id:"tier",name:"Tier"},{id:"new",name:"Llegada"}];let Nd="gs",pi=0,Da="weapon";function AG(a,e){const s=Math.max(...da.map(({id:h})=>e[h])),n=Math.min(dl,Math.max(20,Math.ceil(s/10)*10)),o=(h,m)=>{const f=(h*60-90)*Math.PI/180;return[Math.cos(f)*m,Math.sin(f)*m]},i=h=>da.map((m,f)=>o(f,h(f)).map(g=>g.toFixed(1)).join(",")).join(" "),r=[1,2/3,1/3].map(h=>`<polygon class="ring${h===1?" outer":""}" points="${i(()=>78*h)}"/>`).join(""),l=da.map((h,m)=>{const[f,g]=o(m,78);return`<line class="spoke" x1="0" y1="0" x2="${f.toFixed(1)}" y2="${g.toFixed(1)}"/>`}).join(""),c=h=>m=>78*Math.min(h[da[m].id],n)/n,u=da.map(({id:h,name:m},f)=>{const[g,y]=o(f,100),p=e[h]-a[h];return`<text x="${g.toFixed(1)}" y="${(y-3).toFixed(1)}"><tspan class="lbl">${m}</tspan><tspan class="num" x="${g.toFixed(1)}" dy="13">${a[h]}${p?`<tspan class="bon"> +${p}</tspan>`:""}</tspan></text>`}).join("");return`<svg viewBox="-135 -112 270 228" role="img" aria-label="${d("Estadísticas")}">${r}${l}<polygon class="total" points="${i(c(e))}"/><polygon class="base" points="${i(c(a))}"/>${u}<text class="scale" x="133" y="112">${d("escala")} 0–${n}</text></svg>`}let Od=null;function LG(a,e){Se("cp-back").textContent=e.backLabel??d("Cambiar personaje");let t=it(a),s=()=>{};const progress=localCharacterControls(()=>t,changed=>{const fresh=it(a);if(!fresh)return;t=fresh;if(changed){o="";Nh=0;po();Hh="";void Gh();void Zl(a)}Ja()},()=>Od===Uh&&!Se("charpanel").classList.contains("hidden"));const n=()=>{io(t),t=it(a)};let o="";const i=()=>ao(t.job).includes(o)?o:t.job,r=()=>{Se("cp-title").textContent=`${t.name} · ${Wu(t)}`,Se("cp-level").textContent=`Base Lv ${t.level}`;const _=t.level>=bh,P=Qr(t.level);Se("cp-exp-fill").style.width=_?"100%":`${t.exp/P*100}%`,Se("cp-exp-text").textContent=_?d("Nivel máximo"):`${t.exp} / ${P} EXP`,Se("cp-job-level").textContent=`Job Lv ${fg(t)}`;const Y=!!t.promotion,Z=!Y&&t.jobLevel>=Wi(t.job),ae=vh(t.jobLevel);Se("cp-job-exp-fill").style.width=Y?"0%":Z?"100%":`${t.jobExp/ae*100}%`,Se("cp-job-exp-text").textContent=Y?"0 EXP":Z?d("Nivel máximo"):`${t.jobExp} / ${ae} EXP`;const he=zP(t.job,t.jobLevel,t.talents,i());Se("cp-points").textContent=d(he===1?"{n} punto de talento":"{n} puntos de talento",{n:he}),Se("cp-points").classList.toggle("none",he===0);const ce=_r(t.level,t.stats);Se("cp-stat-points").textContent=d(ce===1?"{n} punto de estado":"{n} puntos de estado",{n:ce}),Se("cp-stat-points").classList.toggle("none",ce===0),progress()},l=_=>ea(_),c=_=>_.quality?ia(_.quality):"inherit",u=_=>ua.find(P=>P.id===_),h=_=>_?t.inventory.find(P=>P.uid===_):void 0,m=_=>Xo(_,t.job),f=_=>[...Ri(_),..._.cards.flatMap(P=>{var Y;return P?((Y=Zt[P])==null?void 0:Y.bonuses)??[]:[]})],g=_=>_.length?`<ul class="bon-list">${wn(_).map(P=>`<li>${P}</li>`).join("")}</ul>`:"",y=(_,P=0)=>`<span class="gs">GS <b>${_}</b>${P?`<i class="${P>0?"up":"down"}">${P>0?"▲":"▼"}${Math.abs(P)}</i>`:""}</span>`,p=_=>{const P=kn(_),Y=[P.atk?`+${P.atk} ATK`:"",P.matk?`+${P.matk} MATK`:"",P.def?`DEF ${Qe(P.def,1)}`:""].filter(Boolean);return Y.length?`<div class="base-stats">${Y.join(" · ")}</div>`:""},b=_=>{var P;return(_.quality?`${Ue[_.quality].name} · `:"")+((P=Ae[_.itemId])!=null&&P.starter?"":`Tier ${En(_)} · `)},v=_=>{const Y=Ae[_.itemId]?kn(_):{atk:0,matk:0,def:0};return[...[Y.atk?`+${Y.atk} ATK`:"",Y.matk?`+${Y.matk} MATK`:"",Y.def?`DEF ${Qe(Y.def,1)}`:""].filter(Boolean),...wn(f(_))].slice(0,3).join(" · ")},x=(_,P="")=>_.cards.length?`<div class="card-slots${P?" click":""}"${P?` id="${P}" title="${d("Añadir cartas")}"`:""}>${_.cards.map(Y=>Y?`<div class="card-slot filled" title="${nt(jt(Y))}"><img src="${_a(Y)}"></div>`:`<div class="card-slot" title="${d("Hueco libre")}">◇</div>`).join("")}</div>`:"",k=_=>t.inventory.some(P=>{var Y;return P.isNew&&((Y=Ae[P.itemId])==null?void 0:Y.slot)===_&&Lo(t,P)&&Ao(t,Ae[P.itemId])&&!Jn(t,P.uid)}),M=_=>{const P=h(_);return P!=null&&P.isNew?(delete P.isNew,n(),!0):!1},E=`<span class="new-tag">${d("Nuevo")}</span>`,$=_=>{const P=h(t.equipped[_.id]),Y=P?P.cards.filter(Boolean).length:0;return`<div class="equip-slot${Da===_.id?" sel":""}${P!=null&&P.quality?` q${P.quality}`:""}" data-slot="${_.id}">
       <div class="ico">${P?`<img src="${Ee(P.itemId)}">`:""}</div>
       <div><span class="lbl">${_.name}${k(_.gear)?E:""}</span><span class="nm">${P?nt(l(P)):"—"}</span></div>
       ${P?`<span class="slot-side">${P.cards.length?`<span class="cards">${"◆".repeat(Y)}${"◇".repeat(P.cards.length-Y)}</span>`:""}<span class="slot-gs">${m(P)}</span></span>`:""}
@@ -1426,6 +1426,7 @@ Cómo se usa:
 - [Cambio] Se eliminó el límite de equipo por partida. La probabilidad base de cartas y huevos es 0,02% para monstruos normales y 1% para jefes.
 - [Arreglo] El Descubrimiento ahora mejora la calidad del equipo al caer, y se conserva esa calidad al terminar la partida.
 - [Cambio] Minijefes y MVP: la resistencia a las habilidades se redujo al 35%, 30%, 25%, 15% o 10% según la habilidad.
+- [Nuevo] El panel de personaje permite cambiar entre segundos jobs de la misma clase base y subir un nivel de Base o Job.
 
 ## Beta 0.9.1 — 30 de noviembre de 2026
 
@@ -2725,6 +2726,7 @@ Since Beta 0.2 every item starts with its tag: \`[New]\`, \`[Change]\`, \`[Impro
 - [Change] Removed the per-run equipment loot cap. Base card and pet egg drop rates are 0.02% for normal monsters and 1% for bosses.
 - [Fix] Discovery now affects equipment quality at the moment it drops, and that quality is kept through settlement.
 - [Change] Miniboss and MVP skill damage reduction is now 35%, 30%, 25%, 15%, or 10%, depending on the skill.
+- [New] The character panel lets you switch between second jobs of the same base class and gain one Base or Job level at a time.
 
 ## Beta 0.9.1 — November 30, 2026
 
@@ -4022,6 +4024,7 @@ CHANGELOG.md 的繁體中文版（zh-TW），遊戲設定為繁體中文時會�
 - [調整] 取消副本每場的裝備掉落上限。一般怪的卡片、寵物蛋基礎掉率調為 0.02%，王卡與王寵調為 1%。
 - [修正] 地面裝備現在會以掉落當下的尋寶率計算品質，結算時會保留相同品質。
 - [調整] 小王與 MVP 的技能減傷依技能降為 35%、30%、25%、15% 或 10%。
+- [新增] 角色頁可在同一基礎職業的二轉之間切換，並可分別提升一級 Base 或 Job。
 
 ## Beta 0.9.1 — 2026 年 11 月 30 日
 
@@ -5253,6 +5256,12 @@ function localShowCardArt(pickup, id) {
 // Shared by the preserved browser module and its server-side rules adapter.
 // A promotion becomes an actual rank-2 job; first-job data remains recoverable.
 function localSecondJobId(c) {return c.promotion??(Ie(c.job).rank===2?c.job:null);}
+function localSiblingJobs(c) {
+  const current=Ie(c.job);
+  return current.rank===2&&current.base
+    ?sr(current.base).filter(job=>job.rank===2&&job.id!==current.id)
+    :[];
+}
 function localActivateSecond(c) {
   const next=c.promotion&&Ie(c.promotion);
   if(!next||next.rank!==2||next.base!==c.job||c.jobLevel<Wi(c.job))return false;
@@ -5268,6 +5277,68 @@ async function localResetSpecialization(c) {
   Qo(se.id,reply.rev,reply.doc);
   const fresh=it(c.id);
   delete c.spec;Object.assign(c,fresh);
+}
+
+function localCharacterControls(getCharacter,refresh,isOpen) {
+  const base=Se('cp-level-base-up');
+  const job=Se('cp-level-job-up');
+  const change=Se('cp-job-switch');
+  const switchTitle=()=>S('Cambiar 2.º job','Switch second job','更換二轉職業','Trocar 2ª classe','二次職を変更');
+  let busy=false;
+  const available=c=>!!c&&en()&&!se.guest&&!c.dev&&c.id!=='dev';
+  function render() {
+    const c=getCharacter();
+    const enabled=available(c);
+    base.textContent='Base +1';
+    job.textContent='Job +1';
+    change.textContent=switchTitle();
+    base.classList.toggle('hidden',!enabled);
+    job.classList.toggle('hidden',!enabled);
+    change.classList.toggle('hidden',!enabled||!localSiblingJobs(c).length);
+    base.disabled=!enabled||busy||c.level>=bh;
+    job.disabled=!enabled||busy||!!c.promotion||c.jobLevel>=Wi(c.job);
+    change.disabled=busy;
+  }
+  async function apply(intent) {
+    if(busy||!available(getCharacter()))return;
+    busy=true;
+    render();
+    try {
+      await an(intent,S('Actualiza el personaje e inténtalo de nuevo.','Refresh the character and try again.','請重新開啟角色頁面後再試一次。','Atualize o personagem e tente novamente.','キャラクターを更新して再試行してください。'));
+      if(isOpen())refresh(intent.op==='switchSecondJob');
+    } catch(error) {
+      if(isOpen())Re(d('Personaje'),nt(error.message),[{label:d('Cerrar')}]);
+    } finally {
+      busy=false;
+      if(isOpen())render();
+    }
+  }
+  base.onclick=()=>{
+    const c=getCharacter();
+    if(c&&!base.disabled)void apply({op:'characterLevelUp',char:c.id,track:'base',level:c.level});
+  };
+  job.onclick=()=>{
+    const c=getCharacter();
+    if(c&&!job.disabled)void apply({op:'characterLevelUp',char:c.id,track:'job',level:c.jobLevel,job:c.job});
+  };
+  change.onclick=()=>{
+    const c=getCharacter();
+    if(!available(c)||busy)return;
+    const choices=localSiblingJobs(c);
+    if(!choices.length)return;
+    const description=S(
+      'Conservarás el nivel y la EXP de Job. Se reiniciarán los talentos y la especialización del segundo job y se quitará el equipo incompatible.',
+      'Your Job level and EXP are kept. Second-job talents and specialization will reset, and incompatible equipment will be unequipped.',
+      '保留 Job 等級與經驗。二轉天賦和專精會重置，點數可重新分配。不相容的裝備會卸下。',
+      'O nível e a EXP de Job serão mantidos. Os talentos e a especialização da segunda classe serão reiniciados, e o equipamento incompatível será desequipado.',
+      'Jobレベルと経験値は維持されます。二次職のタレントと専門化はリセットされ、装備できないアイテムは外されます。');
+    Re(switchTitle(),`<p>${nt(description)}</p>`,[
+      {label:d('Cancelar')},
+      ...choices.map(next=>({label:Ta(next,c.look.gender),primary:true,
+        run:()=>void apply({op:'switchSecondJob',char:c.id,from:c.job,job:next.id})}))
+    ]);
+  };
+  return render;
 }
 
 export const localSecondJobs={version:1,jobs:za.filter(c=>c.rank===2).map(c=>({id:c.id,base:c.base,name:c.name,nameF:c.nameF})),activate:localActivateSecond};

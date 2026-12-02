@@ -16,6 +16,10 @@ def patch_once(old,new):
     source=source.replace(old,new)
 patch_once('function qI(a){const e=', 'function qI(a){a={...a};localActivateSecond(a);const e=')
 patch_once('function io(a){const e=', 'function io(a){if((a.stagesCleared??[]).includes("prt_castle"))localActivateSecond(a);const e=')
+patch_once('let t=it(a),s=()=>{};const n=()=>{io(t),t=it(a)};',
+           'let t=it(a),s=()=>{};const progress=localCharacterControls(()=>t,changed=>{const fresh=it(a);if(!fresh)return;t=fresh;if(changed){o="";Nh=0;po();Hh="";void Gh();void Zl(a)}Ja()},()=>Od===Uh&&!Se("charpanel").classList.contains("hidden"));const n=()=>{io(t),t=it(a)};')
+patch_once('Se("cp-stat-points").classList.toggle("none",ce===0)},',
+           'Se("cp-stat-points").classList.toggle("none",ce===0),progress()},')
 patch_once('c=!s.jobLvMin||a.jobLevel>=s.jobLvMin', 'c=!s.jobLvMin||a.jobLevel>=s.jobLvMin||(s.id==="prt_castle"&&Ie(a.job).rank===2)')
 patch_once('h=!!s.storyOnly&&(!!a.promotion||', 'h=!!s.storyOnly&&(!!localSecondJobId(a)||')
 patch_once('a.flatMap(s=>s.promotion?[s.promotion]:[])', 'a.flatMap(s=>localSecondJobId(s)?[localSecondJobId(s)]:[])')
@@ -71,6 +75,7 @@ for first_release, local_release in [
 - [Cambio] Se eliminó el límite de equipo por partida. La probabilidad base de cartas y huevos es 0,02% para monstruos normales y 1% para jefes.
 - [Arreglo] El Descubrimiento ahora mejora la calidad del equipo al caer, y se conserva esa calidad al terminar la partida.
 - [Cambio] Minijefes y MVP: la resistencia a las habilidades se redujo al 35%, 30%, 25%, 15% o 10% según la habilidad.
+- [Nuevo] El panel de personaje permite cambiar entre segundos jobs de la misma clase base y subir un nivel de Base o Job.
 '''),
     ('## Beta 0.9.1 — November 30, 2026', '''## Local update — December 2, 2026
 
@@ -81,6 +86,7 @@ for first_release, local_release in [
 - [Change] Removed the per-run equipment loot cap. Base card and pet egg drop rates are 0.02% for normal monsters and 1% for bosses.
 - [Fix] Discovery now affects equipment quality at the moment it drops, and that quality is kept through settlement.
 - [Change] Miniboss and MVP skill damage reduction is now 35%, 30%, 25%, 15%, or 10%, depending on the skill.
+- [New] The character panel lets you switch between second jobs of the same base class and gain one Base or Job level at a time.
 '''),
     ('## Beta 0.9.1 — 2026 年 11 月 30 日', '''## 本機版更新 — 2026 年 12 月 2 日
 
@@ -91,6 +97,7 @@ for first_release, local_release in [
 - [調整] 取消副本每場的裝備掉落上限。一般怪的卡片、寵物蛋基礎掉率調為 0.02%，王卡與王寵調為 1%。
 - [修正] 地面裝備現在會以掉落當下的尋寶率計算品質，結算時會保留相同品質。
 - [調整] 小王與 MVP 的技能減傷依技能降為 35%、30%、25%、15% 或 10%。
+- [新增] 角色頁可在同一基礎職業的二轉之間切換，並可分別提升一級 Base 或 Job。
 '''),
 ]:
     patch_once(f'\n{first_release}\n', f'\n{local_release}\n{first_release}\n')
@@ -144,6 +151,13 @@ native=native.replace('this.player=new Hu(t,s)','this.player=new NativeAvatar(t,
 native+='\n'+(ROOT/'scripts/native-simulation-api.js').read_text('utf8')
 (ROOT/'native-engine.mjs').write_text(native,'utf8')
 html=(ROOT/'reference/index.html').read_text('utf8')
+for exp_id,button_id in [('cp-exp-text','cp-level-base-up'),('cp-job-exp-text','cp-level-job-up')]:
+    anchor=f'<div id="{exp_id}" class="muted"></div>'
+    assert html.count(anchor)==1
+    html=html.replace(anchor,f'<div style="display:flex;align-items:center;gap:4px;flex-wrap:wrap"><span id="{exp_id}" class="muted"></span><button type="button" class="ro-btn small hidden" id="{button_id}"></button></div>')
+anchor='<div id="cp-trees" class="talent-trees"></div>'
+assert html.count(anchor)==1
+html=html.replace(anchor,'<button type="button" class="ro-btn small hidden" id="cp-job-switch"></button>\n            '+anchor)
 html=re.sub(r'<link[^>]*href="https://fonts\.[^"]*"[^>]*>','',html)
 html=html.replace('<title>','<meta name="local-build" content="9742f92f6"><title>')
 (client/'index.html').write_text(html,'utf8')

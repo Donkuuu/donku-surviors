@@ -353,11 +353,11 @@
           <div class="cp-header">
             <b class="cp-lv" id="cp-level">Base Lv 1</b>
             <div class="bar exp cp-exp"><div id="cp-exp-fill"></div></div>
-            <div id="cp-exp-text" class="muted"></div>
+            <div style="display:flex;align-items:center;gap:4px;flex-wrap:wrap"><span id="cp-exp-text" class="muted"></span><button type="button" class="ro-btn small hidden" id="cp-level-base-up"></button></div>
             <div id="cp-stat-points"></div>
             <b class="cp-lv" id="cp-job-level">Job Lv 1</b>
             <div class="bar exp job cp-exp"><div id="cp-job-exp-fill"></div></div>
-            <div id="cp-job-exp-text" class="muted"></div>
+            <div style="display:flex;align-items:center;gap:4px;flex-wrap:wrap"><span id="cp-job-exp-text" class="muted"></span><button type="button" class="ro-btn small hidden" id="cp-level-job-up"></button></div>
             <div id="cp-points"></div>
           </div>
           <div class="cp-tabrow">
@@ -420,6 +420,7 @@
             <div class="btn-row cp-reset-row"><span class="muted desktop-only">+: subir · Clic derecho en +: subir 10 · −: bajar</span><span class="muted touch-only">+: subir · −: bajar</span><span class="spacer"></span><button class="ro-btn small" id="cp-stat-reset">Reiniciar estadísticas</button></div>
           </div>
           <div id="cp-tab-talents" class="tab hidden">
+            <button type="button" class="ro-btn small hidden" id="cp-job-switch"></button>
             <div id="cp-trees" class="talent-trees"></div>
             <div class="btn-row cp-reset-row"><span class="muted desktop-only">Clic: añadir punto · Clic derecho: quitar</span><span class="muted touch-only">Toca un talento para ver su ficha y subirlo o bajarlo</span><span class="spacer"></span><button class="ro-btn small hidden" id="cp-spec-reset">Reiniciar especialización</button><button class="ro-btn small" id="cp-reset">Reiniciar talentos</button></div>
           </div>

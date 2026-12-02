@@ -297,11 +297,13 @@ def dispatch(method,action,b,token):
 def run_reply(run_id,stage,request):
     reply={'run':run_id,'cap':run_cap(stage,request)}
     protocol=request.get('localVisibleDrops')
-    if type(protocol) is int and protocol in (1,2):
+    if type(protocol) is int and protocol in (1,2,3):
         # The stored run ID gives resumed runs the same seed without a migration.
         reply['seed']=1+(int.from_bytes(hashlib.sha256(run_id.encode()).digest()[:4],'big')&0x7fffffff)
-        if protocol==2:
+        if protocol>=2:
             reply['cap']['unlimitedGear']=True
+        if protocol==3:
+            reply['cap']['raisedDrops']=True
     return reply
 
 def run_cap(stage,request):

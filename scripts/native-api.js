@@ -257,7 +257,7 @@ export function nativeTransaction(doc, b, run=null) {
           const pet=localVisibleEgg(mob);
           if(!k||!pet||boss&&stage.season)fail();
           // Difficulty is an upper bound on the client roll multiplier.
-          const chance=un(boss)*(run.request.mult??1);
+          const chance=localEggRate(boss,cap.raisedDrops===true)*(run.request.mult??1);
           let eligible=false;
           for(let kill=1;kill<=k&&!eligible;kill++)eligible=rr(run.seed,mob,kill,7)<chance;
           if(!eligible)fail();

@@ -68,7 +68,7 @@ for first_release, local_release in [
 - [Arreglo] Se restauraron las ilustraciones originales de las cartas de los cofres del tesoro y de las mejoras de la Torre.
 - [Arreglo] Kafra de presets: las ranuras vacías ya no impiden que se carguen los presets guardados.
 - [Cambio] El equipo, las cartas y los huevos muestran su icono al caer y su nombre y calidad al recogerlos. Los que queden en el suelo también se incluyen al terminar.
-- [Cambio] Se eliminó el límite de equipo por partida. La probabilidad base de cartas sube 0,005 puntos porcentuales.
+- [Cambio] Se eliminó el límite de equipo por partida. La probabilidad base de cartas y huevos es 0,02% para monstruos normales y 1% para jefes.
 '''),
     ('## Beta 0.9.1 — November 30, 2026', '''## Local update — December 2, 2026
 
@@ -76,7 +76,7 @@ for first_release, local_release in [
 - [Fix] Restored the original artwork for treasure chest item cards and Tower upgrades.
 - [Fix] Preset Kafra: empty slots no longer prevent saved presets from loading.
 - [Change] Dropped equipment, cards, and pet eggs show their icons on the ground. Picking one up shows its name in its quality color. Loot left on the ground is included at settlement.
-- [Change] Removed the per-run equipment loot cap and raised base card drop rates by 0.005 percentage points.
+- [Change] Removed the per-run equipment loot cap. Base card and pet egg drop rates are 0.02% for normal monsters and 1% for bosses.
 '''),
     ('## Beta 0.9.1 — 2026 年 11 月 30 日', '''## 本機版更新 — 2026 年 12 月 2 日
 
@@ -84,17 +84,17 @@ for first_release, local_release in [
 - [修正] 補齊副本寶箱道具卡和魔物塔強化選項的原版插圖。
 - [修正] 預設組合卡普拉：修正有空槽時一直顯示「載入中」，無法讀取已儲存的組合。
 - [調整] 關卡掉落的裝備、卡片和寵物蛋會在地上顯示圖示。拾取時跳出以品質顏色標示的物品名稱，留在地上的戰利品也會計入結算。
-- [調整] 取消副本每場的裝備掉落上限，卡片基礎掉率提高 0.005 個百分點。
+- [調整] 取消副本每場的裝備掉落上限。一般怪的卡片、寵物蛋基礎掉率調為 0.02%，王卡與王寵調為 1%。
 '''),
 ]:
     patch_once(f'\n{first_release}\n', f'\n{local_release}\n{first_release}\n')
 
 # Local visible drops retain the existing settlement counters and pickup UI.
-patch_once('stage:a,mult:t,key:f,bv:Rb.date,', 'stage:a,mult:t,key:f,bv:Rb.date,localVisibleDrops:2,')
+patch_once('stage:a,mult:t,key:f,bv:Rb.date,', 'stage:a,mult:t,key:f,bv:Rb.date,localVisibleDrops:3,')
 patch_once('{mob:e.mob,card:e.card,boss:{...e.boss}}',
-           '{mob:e.mob,card:e.card,boss:{...e.boss},unlimitedGear:e.unlimitedGear===!0}')
+           '{mob:e.mob,card:e.card,boss:{...e.boss},unlimitedGear:e.unlimitedGear===!0,raisedDrops:e.raisedDrops===!0}')
 patch_once('u(1)<(i?.001:this.difficulty.easy===1?1e-4*$k:1e-4)*s',
-           'u(1)<localCardRate(i,this.difficulty.easy===1,o.unlimitedGear)*s')
+           'u(1)<localCardRate(i,this.difficulty.easy===1,o)*s')
 patch_once('if(p>=(o.boss[f]??0))return;', 'if(!o.unlimitedGear&&p>=(o.boss[f]??0))return;')
 patch_once('if(this.mobLoot>=o.mob||u(0)>=m)return;', 'if((!o.unlimitedGear&&this.mobLoot>=o.mob)||u(0)>=m)return;')
 patch_once('if(this.dropSeed!==null)return this.dropSeeded(e,t,s,n);',
@@ -102,7 +102,7 @@ patch_once('if(this.dropSeed!==null)return this.dropSeeded(e,t,s,n);',
 patch_once('return this.dropSeed!==null?Object.fromEntries(this.dropsIdx):Object.fromEntries(this.dropsBy)',
            'return Object.fromEntries(this.dropsBy)')
 patch_once('if(i&&c!==null&&!r&&this.itemTier()>=$5)for(let f=0;f<h;f++)this.dropJewel(e,(l-1)*h+f+1,c);',
-           'const pet=localVisibleEgg(e.def.id);if(c!==null&&pet&&!r&&!this.noEgg.has(pet.id)&&!this.dropsBy.get(e.def.id)?.[2]&&u(7)<un(i)*s){this.noEgg.add(pet.id);localRecordDrop(this,e,3,pet.egg,Gn)}')
+           'const pet=localVisibleEgg(e.def.id);if(c!==null&&pet&&!r&&!this.noEgg.has(pet.id)&&!this.dropsBy.get(e.def.id)?.[2]&&u(7)<localEggRate(i,o.raisedDrops)*s){this.noEgg.add(pet.id);localRecordDrop(this,e,3,pet.egg,Gn)}')
 patch_once('h.ref=o,h.src=r,(e===', 'h.ref=o,h.src=r,e==="drop"&&n===1&&localShowCardArt(h,o),(e===')
 patch_once('else if(e.value===2){const c=na(e.jewel);',
            'else if(e.value===3)this.events.onLoot(`${Ue[e.quality].name}: ${to(e.ref,"")}`,e.quality);else if(e.value===2){const c=na(e.jewel);')

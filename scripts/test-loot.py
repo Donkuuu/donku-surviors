@@ -105,10 +105,11 @@ class LootContracts(unittest.TestCase):
 
     def test_05_new_runs_remove_equipment_caps_but_keep_roll_and_card_limits(self):
         key='loot-'+secrets.token_hex(12)
-        start=dict(stage='prontera',char=self.cid,key=key,mult=1,localVisibleDrops=2)
+        start=dict(stage='prontera',char=self.cid,key=key,mult=1,localVisibleDrops=3)
         status,run=self.call('run',start,self.token)
         self.assertEqual(status,200,run)
         self.assertTrue(run['cap']['unlimitedGear'])
+        self.assertTrue(run['cap']['raisedDrops'])
         before=self.snapshot()
         body=dict(op='loot',key=key,secs=2,kills={'poring':101,'dragon_fly':3})
         self.assertEqual(self.call('op',body|{'dr':{'poring':[102,0]}},self.token)[0],400)

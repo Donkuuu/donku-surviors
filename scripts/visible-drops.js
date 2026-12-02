@@ -14,9 +14,15 @@ function localVisibleEgg(mob) {
   return pet && !pet.from && !pet.secret ? pet : null;
 }
 
-function localCardRate(boss, easy, revised) {
+function localEggRate(boss, raised) {
+  return raised ? (boss ? .01 : .0002) : un(boss);
+}
+
+function localCardRate(boss, easy, cap) {
   if (boss && easy) return 0;
-  const base = (boss ? .001 : .0001) + (revised ? .00005 : 0);
+  const base = cap.raisedDrops
+    ? localEggRate(boss, true)
+    : un(boss) + (cap.unlimitedGear ? .00005 : 0);
   return easy ? base * $k : base;
 }
 

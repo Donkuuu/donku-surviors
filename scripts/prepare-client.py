@@ -67,21 +67,43 @@ for first_release, local_release in [
 - [Cambio] Cruzado: Grand Peco admite 5 puntos. Cada punto da +6% de velocidad de movimiento, hasta +30%, y alcanzar 5 puntos en la primera fila desbloquea la segunda.
 - [Arreglo] Cofres del tesoro: las cartas de objetos sin ilustración muestran el icono del objeto.
 - [Arreglo] Kafra de presets: las ranuras vacías ya no impiden que se carguen los presets guardados.
+- [Cambio] El equipo, las cartas y los huevos muestran su icono al caer y su nombre y calidad al recogerlos. Los que queden en el suelo también se incluyen al terminar.
 '''),
     ('## Beta 0.9.1 — November 30, 2026', '''## Local update — December 2, 2026
 
 - [Change] Crusader: Grand Peco has 5 ranks. Each rank adds 6% movement speed, up to 30%. Spending 5 points in the first row unlocks the second row.
 - [Fix] Treasure chests: item cards with missing artwork display the corresponding item icon.
 - [Fix] Preset Kafra: empty slots no longer prevent saved presets from loading.
+- [Change] Dropped equipment, cards, and pet eggs show their icons on the ground. Picking one up shows its name in its quality color. Loot left on the ground is included at settlement.
 '''),
     ('## Beta 0.9.1 — 2026 年 11 月 30 日', '''## 本機版更新 — 2026 年 12 月 2 日
 
 - [調整] 十字軍二轉「神聖大嘴鳥」可投入 5 點，每點移動速度 +6%，上限維持 +30%。第一排投入 5 點即可解鎖第二排。
 - [修正] 副本寶箱的道具卡缺少專用插圖時，會顯示對應的道具圖示。
 - [修正] 預設組合卡普拉：修正有空槽時一直顯示「載入中」，無法讀取已儲存的組合。
+- [調整] 關卡掉落的裝備、卡片和寵物蛋會在地上顯示圖示。拾取時跳出以品質顏色標示的物品名稱，留在地上的戰利品也會計入結算。
 '''),
 ]:
     patch_once(f'\n{first_release}\n', f'\n{local_release}\n{first_release}\n')
+
+# Local visible drops retain the existing settlement counters and pickup UI.
+patch_once('stage:a,mult:t,key:f,bv:Rb.date,', 'stage:a,mult:t,key:f,bv:Rb.date,localVisibleDrops:1,')
+patch_once('if(this.dropSeed!==null)return this.dropSeeded(e,t,s,n);',
+           'if(this.dropSeed!==null){const drop=t?{id:n,quality:Gn}:localVisibleGear(this.dropSeed,e.def.id,(this.dropsBy.get(e.def.id)?.[0]??0)+1,this.difficulty.easy===1,this.t3Loot?gN(this.difficulty):0);if(drop.id!=null)localRecordDrop(this,e,t,drop.id,drop.quality);return;}')
+patch_once('return this.dropSeed!==null?Object.fromEntries(this.dropsIdx):Object.fromEntries(this.dropsBy)',
+           'return Object.fromEntries(this.dropsBy)')
+patch_once('if(i&&c!==null&&!r&&this.itemTier()>=$5)for(let f=0;f<h;f++)this.dropJewel(e,(l-1)*h+f+1,c);',
+           'const pet=localVisibleEgg(e.def.id);if(c!==null&&pet&&!r&&!this.noEgg.has(pet.id)&&!this.dropsBy.get(e.def.id)?.[2]&&u(7)<un(i)*s){this.noEgg.add(pet.id);localRecordDrop(this,e,3,pet.egg,Gn)}')
+patch_once('h.ref=o,h.src=r,(e===', 'h.ref=o,h.src=r,e==="drop"&&n===1&&localShowCardArt(h,o),(e===')
+patch_once('else if(e.value===2){const c=na(e.jewel);',
+           'else if(e.value===3)this.events.onLoot(`${Ue[e.quality].name}: ${to(e.ref,"")}`,e.quality);else if(e.value===2){const c=na(e.jewel);')
+patch_once('this.events.onLoot(`¡${jt(e.ref)}!`,Gn)',
+           'this.events.onLoot(`${Ue[Gn].name}: ${jt(e.ref)}`,Gn)')
+patch_once('r.kind==="card"||r.kind==="egg")?[{kind:r.kind,x:r.x,y:r.y,ref:r.ref,quality:r.quality,',
+           'r.kind==="card"||r.kind==="egg"||r.kind==="drop")?[{kind:r.kind,x:r.x,y:r.y,ref:r.ref,quality:r.quality,...r.kind==="drop"?{value:r.value}:{},')
+patch_once('this.dropPickup(i.kind,i.x,i.y,0,i.kind==="mystery"',
+           'this.dropPickup(i.kind,i.x,i.y,i.value??0,i.kind==="mystery"')
+source+='\n'+(ROOT/'scripts/visible-drops.js').read_text('utf8')
 
 # The tower is deferred, but eligibility still recognizes an actual second job.
 patch_once('function Au(a){return!!a.promotion}', 'function Au(a){return!!a.promotion||(Ie(a.job).rank??1)>=2}')

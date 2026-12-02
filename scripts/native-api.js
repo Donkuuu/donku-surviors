@@ -218,13 +218,18 @@ export function nativeTransaction(doc, b, run=null) {
     case 'loot': {
       if(!run)fail();const stage=St[run.stage],c=character(run.character_id);
       const kills=b.kills??{},counts=b.dr??{},granted={gear:[],cards:[],eggs:[]};
-      const pool=nativeRunMonsterPool(run.stage);
-      for(const [mob,count] of Object.entries(kills))if(!pool.has(mob)||!Number.isSafeInteger(count)||count<0)fail();
+      const stagePool=nativeRunMonsterPool(run.stage);
+      for(const [mob,count] of Object.entries(kills))if(!stagePool.has(mob)||!Number.isSafeInteger(count)||count<0)fail();
       let normal=0,cards=0;
       const cap=run.cap;
+      const visible=Number.isSafeInteger(run.seed)&&run.seed>0;
+      const t3=run.request.t3??0;
+      const ownedPets=Ln().pets;
+      const eggIds=new Set();
       for(const [mob,values] of Object.entries(counts)){
-        if(!Xe[mob]||!Array.isArray(values)||values.length!==2)fail();
+        if(!stagePool.has(mob)||!Array.isArray(values)||values.length!==2&&!(visible&&values.length===3))fail();
         const n=integer(values[0],0,100),ncard=integer(values[1],0,100),k=integer(kills[mob]??0,0,100000);
+        const eggs=values.length===3?integer(values[2],0,1):0;
         if(n>k*Math.max(1,Xe[mob].lootRolls??1)||ncard>k)fail();
         const boss=!!Xe[mob].boss;
         if(boss){if(n>(cap.boss[Xe[mob].group??mob]??0))fail();}
@@ -233,16 +238,31 @@ export function nativeTransaction(doc, b, run=null) {
         const pool=(qi[mob]??[]).filter(x=>!Iu(x.id));
         for(let i=0;i<n;i++){
           if(!pool.length)fail();
-          const weights=pool.map(x=>sy(x.id,x.rate,boss));let roll=Math.random()*weights.reduce((p,v)=>p+v,0),index=0;
-          while(index<weights.length-1&&(roll-=weights[index])>=0)index++;
-          const id=pool[index].id,quality=PE(Xe[mob].boss==='mvp'?Or:Xe[mob].boss==='mini'?ay:0,!!run.request.easy,run.request.t3??0,false);
+          const {id,quality}=visible
+            ?localVisibleGear(run.seed,mob,i+1,!!run.request.easy,t3)
+            :{id:fP(Math.random(),pool.map(x=>[x.id,sy(x.id,x.rate,boss)])),
+              quality:PE(Xe[mob].boss==='mvp'?Or:Xe[mob].boss==='mini'?ay:0,!!run.request.easy,t3,false)};
+          if(id==null)fail();
           const tier=xn(run.stage),gear={...Eh(id,tg(id,quality)),quality,affixes:wh(quality,tier,id,c.job),ilvl:Mh(run.stage),tier,isNew:true};
           a.inventory.push(gear);granted.gear.push(gear);
         }
         const card=og[mob];if(ncard&&!card)fail();
         if(ncard){a.cards[card]=(a.cards[card]??0)+ncard;for(let i=0;i<ncard;i++)granted.cards.push(card);}
+        if(eggs){
+          const pet=localVisibleEgg(mob);
+          if(!k||!pet||boss&&stage.season)fail();
+          // Difficulty is an upper bound on the client roll multiplier.
+          const chance=un(boss)*(run.request.mult??1);
+          let eligible=false;
+          for(let kill=1;kill<=k&&!eligible;kill++)eligible=rr(run.seed,mob,kill,7)<chance;
+          if(!eligible)fail();
+          if(!ownedPets[pet.id]&&!eggIds.has(pet.egg)){
+            eggIds.add(pet.egg);granted.eggs.push(pet.egg);
+          }
+        }
       }
       if(normal>cap.mob||cards>cap.card)fail();
+      if(granted.eggs.length)D_(null,0,granted.eggs);
       if(stage.season){
         granted.balls=[];const groups=new Set;
         for(const [mob,n] of Object.entries(kills))if(n>0&&ZI[mob]!==undefined){

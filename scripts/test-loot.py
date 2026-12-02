@@ -82,4 +82,25 @@ class LootContracts(unittest.TestCase):
         status,other=self.call('register',dict(name='lootqa'+secrets.token_hex(4),password=secrets.token_hex(16),doc={}))
         self.assertEqual(status,200);self.assertEqual(self.call('op',body,other['token'])[0],403)
 
+    def test_04_visible_drop_run_reuses_seed_and_settles_without_pickup(self):
+        key='loot-'+secrets.token_hex(12)
+        start=dict(stage='prontera',char=self.cid,key=key,mult=1,localVisibleDrops=1)
+        status,first=self.call('run',start,self.token)
+        self.assertEqual(status,200,first)
+        self.assertGreater(first['seed'],0)
+        status,reopened=self.call('run',start,self.token)
+        self.assertEqual(status,200,reopened)
+        self.assertEqual((reopened['run'],reopened['seed']),(first['run'],first['seed']))
+
+        body=dict(op='loot',key=key,secs=0,kills={'poring':1},dr={'poring':[1,1]})
+        status,receipt=self.call('op',body,self.token)
+        self.assertEqual(status,200,receipt)
+        self.assertEqual(len(receipt['granted']['gear']),1)
+        self.assertEqual(receipt['granted']['cards'],[4001])
+        status,again=self.call('op',body,self.token)
+        self.assertEqual(status,200,again)
+        self.assertTrue(again['again'])
+        self.assertEqual(again['granted'],receipt['granted'])
+        self.assertEqual(again['rev'],receipt['rev'])
+
 if __name__=='__main__':unittest.main(verbosity=2)

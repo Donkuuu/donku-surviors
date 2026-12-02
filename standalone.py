@@ -205,10 +205,10 @@ def dispatch(method,action,b,token):
             old=con.execute('SELECT * FROM localro.runs WHERE account=%s AND key=%s',(aid,key)).fetchone()
             if old:
                 if old['stage']!=stage or old['character_id']!=cid or old['request']!=b:raise Reject('intent',409)
-                return {'run':old['id'],'cap':run_cap(stage,b)}
+                return run_reply(old['id'],stage,b)
             rid=secrets.token_urlsafe(24)
             con.execute('INSERT INTO localro.runs(id,account,key,character_id,stage,request) VALUES(%s,%s,%s,%s,%s,%s)',(rid,aid,key,cid,stage,Jsonb(b)))
-            return {'run':rid,'inc':0,'cap':run_cap(stage,b)}
+            return run_reply(rid,stage,b)|{'inc':0}
         if action=='rare':return {'rare':False}
         if action=='op':
             op=b.get('op')
@@ -228,7 +228,8 @@ def dispatch(method,action,b,token):
                     if r['result'].get('intent')!=intent:raise Reject('intent',409)
                     return save_reply(a)|{'granted':r['result']['granted'],'again':True}
                 validate_run(r,b)
-                result=native(a['doc'],b,r|{'cap':run_cap(r['stage'],r['request'])})
+                config=run_reply(r['id'],r['stage'],r['request'])
+                result=native(a['doc'],b,r|{'cap':config['cap'],'seed':config.get('seed')})
                 a=con.execute('UPDATE localro.accounts SET doc=%s,rev=rev+1 WHERE id=%s RETURNING *',(Jsonb(result['doc']),aid)).fetchone()
                 receipt={'granted':result['granted'],'intent':intent}
                 con.execute('UPDATE localro.runs SET result=%s WHERE id=%s',(Jsonb(receipt),r['id']))
@@ -292,6 +293,13 @@ def dispatch(method,action,b,token):
         if action=='ladder':return {'rows':[],'me':[],'season':'local'}
         if action=='lobbies':return {'lobbies':[{'id':1,'n':1,'max':2000}]}
         raise Reject('unsupported',501)
+
+def run_reply(run_id,stage,request):
+    reply={'run':run_id,'cap':run_cap(stage,request)}
+    if type(request.get('localVisibleDrops')) is int and request['localVisibleDrops']==1:
+        # The stored run ID gives resumed runs the same seed without a migration.
+        reply['seed']=1+(int.from_bytes(hashlib.sha256(run_id.encode()).digest()[:4],'big')&0x7fffffff)
+    return reply
 
 def run_cap(stage,request):
     if stage not in RULES['stages']:raise Reject('stage')

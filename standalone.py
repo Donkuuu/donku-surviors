@@ -253,7 +253,11 @@ def dispatch(method,action,b,token):
             key='presets:'+cid
             row=con.execute('SELECT value FROM localro.services WHERE account=%s AND key=%s',(aid,key)).fetchone()
             slots=row['value'] if row else [None]*10
-            if action=='presets':return {'presets':slots}
+            if action=='presets':
+                # The client expects sparse records with explicit slot numbers.
+                # Keep the indexed representation in PostgreSQL for older saves.
+                return {'presets':[preset|{'slot':slot} for slot,preset in enumerate(slots)
+                                   if isinstance(preset,dict)]}
             if action=='presets/forget':slots=[None]*10
             else:
                 slot=b.get('slot')

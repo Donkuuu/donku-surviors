@@ -120,4 +120,24 @@ class LootContracts(unittest.TestCase):
         self.assertEqual(len(receipt['granted']['gear']),104)
         self.assertEqual(receipt['rev'],before['rev']+1)
 
+    def test_06_gear_discovery_requires_one_value_per_drop(self):
+        key='loot-'+secrets.token_hex(12)
+        start=dict(stage='prontera',char=self.cid,key=key,mult=1,localVisibleDrops=4)
+        status,run=self.call('run',start,self.token)
+        self.assertEqual(status,200,run)
+        self.assertTrue(run['cap']['discoveryGear'])
+        before=self.snapshot()
+        body=dict(op='loot',key=key,secs=0,kills={'poring':2})
+        for invalid in ([2,0],[2,0,0,[3000]],[2,0,0,[0,-1]]):
+            self.assertEqual(self.call('op',body|{'dr':{'poring':invalid}},self.token)[0],400)
+        self.assertEqual(self.snapshot()['rev'],before['rev'])
+        body['dr']={'poring':[2,0,0,[0,3000]]}
+        status,receipt=self.call('op',body,self.token)
+        self.assertEqual(status,200,receipt)
+        self.assertEqual(len(receipt['granted']['gear']),2)
+        status,again=self.call('op',body,self.token)
+        self.assertEqual(status,200,again)
+        self.assertTrue(again['again'])
+        self.assertEqual(again['granted'],receipt['granted'])
+
 if __name__=='__main__':unittest.main(verbosity=2)

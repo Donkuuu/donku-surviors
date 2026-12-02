@@ -223,16 +223,21 @@ export function nativeTransaction(doc, b, run=null) {
       let normal=0,cards=0;
       const cap=run.cap;
       const unlimitedGear=cap.unlimitedGear===true;
+      const discoveryGear=cap.discoveryGear===true;
       const visible=Number.isSafeInteger(run.seed)&&run.seed>0;
       const t3=run.request.t3??0;
       const ownedPets=Ln().pets;
       const eggIds=new Set();
       for(const [mob,values] of Object.entries(counts)){
-        if(!stagePool.has(mob)||!Array.isArray(values)||values.length!==2&&!(visible&&values.length===3))fail();
+        if(!stagePool.has(mob)||!Array.isArray(values)||values.length<2||
+           values.length>(discoveryGear?4:visible?3:2))fail();
         const k=integer(kills[mob]??0,0,100000),rolls=k*Math.max(1,Xe[mob].lootRolls??1);
         const n=integer(values[0],0,unlimitedGear?rolls:Math.min(100,rolls));
         const ncard=integer(values[1],0,100);
-        const eggs=values.length===3?integer(values[2],0,1):0;
+        const eggs=values.length>=3?integer(values[2],0,1):0;
+        const discovery=values[3];
+        if(discoveryGear&&(n>0||values.length===4)&&
+           (!Array.isArray(discovery)||discovery.length!==n))fail();
         if(ncard>k)fail();
         const boss=!!Xe[mob].boss;
         if(!unlimitedGear){
@@ -244,7 +249,8 @@ export function nativeTransaction(doc, b, run=null) {
         for(let i=0;i<n;i++){
           if(!pool.length)fail();
           const {id,quality}=visible
-            ?localVisibleGear(run.seed,mob,i+1,!!run.request.easy,t3)
+            ?localVisibleGear(run.seed,mob,i+1,!!run.request.easy,t3,
+              discoveryGear?integer(discovery[i],0,1e15):0)
             :{id:fP(Math.random(),pool.map(x=>[x.id,sy(x.id,x.rate,boss)])),
               quality:PE(Xe[mob].boss==='mvp'?Or:Xe[mob].boss==='mini'?ay:0,!!run.request.easy,t3,false)};
           if(id==null)fail();

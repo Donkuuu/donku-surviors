@@ -65,21 +65,21 @@ for first_release, local_release in [
     ('## Beta 0.9.1 — 30 de noviembre de 2026', '''## Actualización local — 2 de diciembre de 2026
 
 - [Cambio] Cruzado: Grand Peco admite 5 puntos. Cada punto da +6% de velocidad de movimiento, hasta +30%, y alcanzar 5 puntos en la primera fila desbloquea la segunda.
-- [Arreglo] Cofres del tesoro: las cartas de objetos sin ilustración muestran el icono del objeto.
+- [Arreglo] Se restauraron las ilustraciones originales de las cartas de los cofres del tesoro y de las mejoras de la Torre.
 - [Arreglo] Kafra de presets: las ranuras vacías ya no impiden que se carguen los presets guardados.
 - [Cambio] El equipo, las cartas y los huevos muestran su icono al caer y su nombre y calidad al recogerlos. Los que queden en el suelo también se incluyen al terminar.
 '''),
     ('## Beta 0.9.1 — November 30, 2026', '''## Local update — December 2, 2026
 
 - [Change] Crusader: Grand Peco has 5 ranks. Each rank adds 6% movement speed, up to 30%. Spending 5 points in the first row unlocks the second row.
-- [Fix] Treasure chests: item cards with missing artwork display the corresponding item icon.
+- [Fix] Restored the original artwork for treasure chest item cards and Tower upgrades.
 - [Fix] Preset Kafra: empty slots no longer prevent saved presets from loading.
 - [Change] Dropped equipment, cards, and pet eggs show their icons on the ground. Picking one up shows its name in its quality color. Loot left on the ground is included at settlement.
 '''),
     ('## Beta 0.9.1 — 2026 年 11 月 30 日', '''## 本機版更新 — 2026 年 12 月 2 日
 
 - [調整] 十字軍二轉「神聖大嘴鳥」可投入 5 點，每點移動速度 +6%，上限維持 +30%。第一排投入 5 點即可解鎖第二排。
-- [修正] 副本寶箱的道具卡缺少專用插圖時，會顯示對應的道具圖示。
+- [修正] 補齊副本寶箱道具卡和魔物塔強化選項的原版插圖。
 - [修正] 預設組合卡普拉：修正有空槽時一直顯示「載入中」，無法讀取已儲存的組合。
 - [調整] 關卡掉落的裝備、卡片和寵物蛋會在地上顯示圖示。拾取時跳出以品質顏色標示的物品名稱，留在地上的戰利品也會計入結算。
 '''),

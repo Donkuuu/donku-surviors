@@ -70,6 +70,7 @@ for first_release, local_release in [
 - [Cambio] El equipo, las cartas y los huevos muestran su icono al caer y su nombre y calidad al recogerlos. Los que queden en el suelo también se incluyen al terminar.
 - [Cambio] Se eliminó el límite de equipo por partida. La probabilidad base de cartas y huevos es 0,02% para monstruos normales y 1% para jefes.
 - [Arreglo] El Descubrimiento ahora mejora la calidad del equipo al caer, y se conserva esa calidad al terminar la partida.
+- [Cambio] Minijefes y MVP: la resistencia a las habilidades se redujo al 35%, 30%, 25%, 15% o 10% según la habilidad.
 '''),
     ('## Beta 0.9.1 — November 30, 2026', '''## Local update — December 2, 2026
 
@@ -79,6 +80,7 @@ for first_release, local_release in [
 - [Change] Dropped equipment, cards, and pet eggs show their icons on the ground. Picking one up shows its name in its quality color. Loot left on the ground is included at settlement.
 - [Change] Removed the per-run equipment loot cap. Base card and pet egg drop rates are 0.02% for normal monsters and 1% for bosses.
 - [Fix] Discovery now affects equipment quality at the moment it drops, and that quality is kept through settlement.
+- [Change] Miniboss and MVP skill damage reduction is now 35%, 30%, 25%, 15%, or 10%, depending on the skill.
 '''),
     ('## Beta 0.9.1 — 2026 年 11 月 30 日', '''## 本機版更新 — 2026 年 12 月 2 日
 
@@ -88,6 +90,7 @@ for first_release, local_release in [
 - [調整] 關卡掉落的裝備、卡片和寵物蛋會在地上顯示圖示。拾取時跳出以品質顏色標示的物品名稱，留在地上的戰利品也會計入結算。
 - [調整] 取消副本每場的裝備掉落上限。一般怪的卡片、寵物蛋基礎掉率調為 0.02%，王卡與王寵調為 1%。
 - [修正] 地面裝備現在會以掉落當下的尋寶率計算品質，結算時會保留相同品質。
+- [調整] 小王與 MVP 的技能減傷依技能降為 35%、30%、25%、15% 或 10%。
 '''),
 ]:
     patch_once(f'\n{first_release}\n', f'\n{local_release}\n{first_release}\n')

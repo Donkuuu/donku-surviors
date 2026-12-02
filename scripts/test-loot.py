@@ -103,4 +103,20 @@ class LootContracts(unittest.TestCase):
         self.assertEqual(again['granted'],receipt['granted'])
         self.assertEqual(again['rev'],receipt['rev'])
 
+    def test_05_new_runs_remove_equipment_caps_but_keep_roll_and_card_limits(self):
+        key='loot-'+secrets.token_hex(12)
+        start=dict(stage='prontera',char=self.cid,key=key,mult=1,localVisibleDrops=2)
+        status,run=self.call('run',start,self.token)
+        self.assertEqual(status,200,run)
+        self.assertTrue(run['cap']['unlimitedGear'])
+        before=self.snapshot()
+        body=dict(op='loot',key=key,secs=2,kills={'poring':101,'dragon_fly':3})
+        self.assertEqual(self.call('op',body|{'dr':{'poring':[102,0]}},self.token)[0],400)
+        self.assertEqual(self.call('op',body|{'dr':{'poring':[0,5]}},self.token)[0],400)
+        self.assertEqual(self.snapshot()['rev'],before['rev'])
+        status,receipt=self.call('op',body|{'dr':{'poring':[101,0],'dragon_fly':[3,0]}},self.token)
+        self.assertEqual(status,200,receipt)
+        self.assertEqual(len(receipt['granted']['gear']),104)
+        self.assertEqual(receipt['rev'],before['rev']+1)
+
 if __name__=='__main__':unittest.main(verbosity=2)

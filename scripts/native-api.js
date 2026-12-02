@@ -222,18 +222,23 @@ export function nativeTransaction(doc, b, run=null) {
       for(const [mob,count] of Object.entries(kills))if(!stagePool.has(mob)||!Number.isSafeInteger(count)||count<0)fail();
       let normal=0,cards=0;
       const cap=run.cap;
+      const unlimitedGear=cap.unlimitedGear===true;
       const visible=Number.isSafeInteger(run.seed)&&run.seed>0;
       const t3=run.request.t3??0;
       const ownedPets=Ln().pets;
       const eggIds=new Set();
       for(const [mob,values] of Object.entries(counts)){
         if(!stagePool.has(mob)||!Array.isArray(values)||values.length!==2&&!(visible&&values.length===3))fail();
-        const n=integer(values[0],0,100),ncard=integer(values[1],0,100),k=integer(kills[mob]??0,0,100000);
+        const k=integer(kills[mob]??0,0,100000),rolls=k*Math.max(1,Xe[mob].lootRolls??1);
+        const n=integer(values[0],0,unlimitedGear?rolls:Math.min(100,rolls));
+        const ncard=integer(values[1],0,100);
         const eggs=values.length===3?integer(values[2],0,1):0;
-        if(n>k*Math.max(1,Xe[mob].lootRolls??1)||ncard>k)fail();
+        if(ncard>k)fail();
         const boss=!!Xe[mob].boss;
-        if(boss){if(n>(cap.boss[Xe[mob].group??mob]??0))fail();}
-        else normal+=n;
+        if(!unlimitedGear){
+          if(boss){if(n>(cap.boss[Xe[mob].group??mob]??0))fail();}
+          else normal+=n;
+        }
         cards+=ncard;
         const pool=(qi[mob]??[]).filter(x=>!Iu(x.id));
         for(let i=0;i<n;i++){
@@ -261,7 +266,7 @@ export function nativeTransaction(doc, b, run=null) {
           }
         }
       }
-      if(normal>cap.mob||cards>cap.card)fail();
+      if((!unlimitedGear&&normal>cap.mob)||cards>cap.card)fail();
       if(granted.eggs.length)D_(null,0,granted.eggs);
       if(stage.season){
         granted.balls=[];const groups=new Set;

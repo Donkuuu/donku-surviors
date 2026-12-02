@@ -14,6 +14,12 @@ function localVisibleEgg(mob) {
   return pet && !pet.from && !pet.secret ? pet : null;
 }
 
+function localCardRate(boss, easy, revised) {
+  if (boss && easy) return 0;
+  const base = (boss ? .001 : .0001) + (revised ? .00005 : 0);
+  return easy ? base * $k : base;
+}
+
 function localRecordDrop(game, enemy, kind, ref, quality) {
   const mob = enemy.def.id;
   const counts = game.dropsBy.get(mob) ?? [0, 0];

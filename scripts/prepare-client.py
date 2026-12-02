@@ -68,6 +68,7 @@ for first_release, local_release in [
 - [Arreglo] Se restauraron las ilustraciones originales de las cartas de los cofres del tesoro y de las mejoras de la Torre.
 - [Arreglo] Kafra de presets: las ranuras vacías ya no impiden que se carguen los presets guardados.
 - [Cambio] El equipo, las cartas y los huevos muestran su icono al caer y su nombre y calidad al recogerlos. Los que queden en el suelo también se incluyen al terminar.
+- [Cambio] Se eliminó el límite de equipo por partida. La probabilidad base de cartas sube 0,005 puntos porcentuales.
 '''),
     ('## Beta 0.9.1 — November 30, 2026', '''## Local update — December 2, 2026
 
@@ -75,6 +76,7 @@ for first_release, local_release in [
 - [Fix] Restored the original artwork for treasure chest item cards and Tower upgrades.
 - [Fix] Preset Kafra: empty slots no longer prevent saved presets from loading.
 - [Change] Dropped equipment, cards, and pet eggs show their icons on the ground. Picking one up shows its name in its quality color. Loot left on the ground is included at settlement.
+- [Change] Removed the per-run equipment loot cap and raised base card drop rates by 0.005 percentage points.
 '''),
     ('## Beta 0.9.1 — 2026 年 11 月 30 日', '''## 本機版更新 — 2026 年 12 月 2 日
 
@@ -82,12 +84,19 @@ for first_release, local_release in [
 - [修正] 補齊副本寶箱道具卡和魔物塔強化選項的原版插圖。
 - [修正] 預設組合卡普拉：修正有空槽時一直顯示「載入中」，無法讀取已儲存的組合。
 - [調整] 關卡掉落的裝備、卡片和寵物蛋會在地上顯示圖示。拾取時跳出以品質顏色標示的物品名稱，留在地上的戰利品也會計入結算。
+- [調整] 取消副本每場的裝備掉落上限，卡片基礎掉率提高 0.005 個百分點。
 '''),
 ]:
     patch_once(f'\n{first_release}\n', f'\n{local_release}\n{first_release}\n')
 
 # Local visible drops retain the existing settlement counters and pickup UI.
-patch_once('stage:a,mult:t,key:f,bv:Rb.date,', 'stage:a,mult:t,key:f,bv:Rb.date,localVisibleDrops:1,')
+patch_once('stage:a,mult:t,key:f,bv:Rb.date,', 'stage:a,mult:t,key:f,bv:Rb.date,localVisibleDrops:2,')
+patch_once('{mob:e.mob,card:e.card,boss:{...e.boss}}',
+           '{mob:e.mob,card:e.card,boss:{...e.boss},unlimitedGear:e.unlimitedGear===!0}')
+patch_once('u(1)<(i?.001:this.difficulty.easy===1?1e-4*$k:1e-4)*s',
+           'u(1)<localCardRate(i,this.difficulty.easy===1,o.unlimitedGear)*s')
+patch_once('if(p>=(o.boss[f]??0))return;', 'if(!o.unlimitedGear&&p>=(o.boss[f]??0))return;')
+patch_once('if(this.mobLoot>=o.mob||u(0)>=m)return;', 'if((!o.unlimitedGear&&this.mobLoot>=o.mob)||u(0)>=m)return;')
 patch_once('if(this.dropSeed!==null)return this.dropSeeded(e,t,s,n);',
            'if(this.dropSeed!==null){const drop=t?{id:n,quality:Gn}:localVisibleGear(this.dropSeed,e.def.id,(this.dropsBy.get(e.def.id)?.[0]??0)+1,this.difficulty.easy===1,this.t3Loot?gN(this.difficulty):0);if(drop.id!=null)localRecordDrop(this,e,t,drop.id,drop.quality);return;}')
 patch_once('return this.dropSeed!==null?Object.fromEntries(this.dropsIdx):Object.fromEntries(this.dropsBy)',

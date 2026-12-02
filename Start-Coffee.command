@@ -10,7 +10,6 @@ if ! command -v docker >/dev/null 2>&1; then
   printf 'Install and open Docker Desktop for Mac first: https://docs.docker.com/desktop/setup/install/mac-install/\n'
   exit 1
 fi
-python3 -X utf8 scripts/prepare-client.py
 python3 - <<'PY'
 from pathlib import Path
 import secrets
@@ -18,7 +17,7 @@ path=Path('.env')
 if not path.exists():
     with path.open('x') as stream:stream.write('COFFEE_DB_PASSWORD='+secrets.token_hex(32)+'\nCOFFEE_PORT=8787\n')
 PY
-python3 -X utf8 scripts/repair-db.py --startup
+python3 -X utf8 scripts/start-local.py
 python3 - <<'PY'
 from pathlib import Path
 port='8786'

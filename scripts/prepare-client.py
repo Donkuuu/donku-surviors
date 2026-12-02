@@ -1,4 +1,5 @@
 """Apply explicit loopback-only deployment adaptations to the preserved build."""
+import json
 from pathlib import Path
 import re
 
@@ -48,6 +49,37 @@ patch_once('function u4(a){var n;const e=document.getElementById("go-server-loot
            'function u4(a){var n;const e=document.getElementById("go-server-loot");if(!e)return;if(a?.localError){e.textContent="戰利品結算未完成（"+a.localError+"）。請保留此錯誤代碼並更新遊戲。";return;}')
 patch_once('async function ml(){if(!se)return;const a=se,e=await et("GET","save");',
            'async function ml(){if(!se)return;if(localSaveRetry){await Ys(!0);if(localSaveRetry)return;}const a=se,e=await et("GET","save");')
+# When a run-item illustration is absent, use its bundled inventory icon.
+run_item_images = sorted(
+    path.relative_to(client / 'assets').as_posix()
+    for path in (client / 'assets' / 'runitems').rglob('*.png')
+    if path.is_file()
+)
+patch_once('function Li(a,e,t){',
+           f'const localRunItemImages=new Set({json.dumps(run_item_images)});function Li(a,e,t){{')
+patch_once('return s!=null&&s.img?`assets/${s.img}`:Ee((s==null?void 0:s.icon)??0)',
+           'return localRunItemImages.has(s?.img)?`assets/${s.img}`:Ee(s?.icon??0)')
+
+# The title and character selection screens share the same News panel.
+for first_release, local_release in [
+    ('## Beta 0.9.1 — 30 de noviembre de 2026', '''## Actualización local — 2 de diciembre de 2026
+
+- [Cambio] Cruzado: Grand Peco admite 5 puntos. Cada punto da +6% de velocidad de movimiento, hasta +30%, y alcanzar 5 puntos en la primera fila desbloquea la segunda.
+- [Arreglo] Cofres del tesoro: las cartas de objetos sin ilustración muestran el icono del objeto.
+'''),
+    ('## Beta 0.9.1 — November 30, 2026', '''## Local update — December 2, 2026
+
+- [Change] Crusader: Grand Peco has 5 ranks. Each rank adds 6% movement speed, up to 30%. Spending 5 points in the first row unlocks the second row.
+- [Fix] Treasure chests: item cards with missing artwork display the corresponding item icon.
+'''),
+    ('## Beta 0.9.1 — 2026 年 11 月 30 日', '''## 本機版更新 — 2026 年 12 月 2 日
+
+- [調整] 十字軍二轉「神聖大嘴鳥」可投入 5 點，每點移動速度 +6%，上限維持 +30%。第一排投入 5 點即可解鎖第二排。
+- [修正] 副本寶箱的道具卡缺少專用插圖時，會顯示對應的道具圖示。
+'''),
+]:
+    patch_once(f'\n{first_release}\n', f'\n{local_release}\n{first_release}\n')
+
 # The tower is deferred, but eligibility still recognizes an actual second job.
 patch_once('function Au(a){return!!a.promotion}', 'function Au(a){return!!a.promotion||(Ie(a.job).rank??1)>=2}')
 patch_once('()=>{var he;Y&&Lw(-Y);for(const ce of Object.keys(t.talents))((he=It[ce])==null?void 0:he.job)===t.job&&delete t.talents[ce];delete t.spec,n(),Oh={reset:_},H.ui("ef_blessing",.3),Ja()}',
